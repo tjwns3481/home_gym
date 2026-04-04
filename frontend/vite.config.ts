@@ -12,4 +12,9 @@ export default defineConfig({
   },
   // Env variables prefixed with TAURI_ will be available
   envPrefix: ['VITE_', 'TAURI_'],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/__tests__/setup.ts'],
+  },
 })

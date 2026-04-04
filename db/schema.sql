@@ -1,12 +1,13 @@
 -- HomeLift SQLite Schema
 -- Generated from specs/domain/resources.yaml
+-- UTC timestamps stored as ISO 8601 strings (e.g. 2026-04-04T12:00:00Z)
 
 CREATE TABLE IF NOT EXISTS exercises (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
     category TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -15,8 +16,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     total_volume_kg REAL NOT NULL DEFAULT 0,
     duration_minutes REAL NOT NULL DEFAULT 0,
     memo TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS sets (
@@ -27,9 +28,9 @@ CREATE TABLE IF NOT EXISTS sets (
     reps INTEGER NOT NULL,
     weight_kg REAL NOT NULL,
     volume_kg REAL NOT NULL,
-    estimated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    estimated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     notes TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS equipment (
@@ -38,8 +39,8 @@ CREATE TABLE IF NOT EXISTS equipment (
     category TEXT NOT NULL,
     weight_kg REAL NOT NULL,
     description TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS equipment_plates (
@@ -48,20 +49,21 @@ CREATE TABLE IF NOT EXISTS equipment_plates (
     weight_kg REAL NOT NULL,
     color TEXT NOT NULL,
     quantity INTEGER NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     data_type TEXT NOT NULL,
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
--- Indexes for common queries
+-- Indexes for FK columns and frequently filtered columns (date, exercise_id)
 CREATE INDEX IF NOT EXISTS idx_sessions_date ON sessions(date);
 CREATE INDEX IF NOT EXISTS idx_sets_session_id ON sets(session_id);
 CREATE INDEX IF NOT EXISTS idx_sets_exercise_id ON sets(exercise_id);
+CREATE INDEX IF NOT EXISTS idx_sets_estimated_at ON sets(estimated_at);
 CREATE INDEX IF NOT EXISTS idx_equipment_plates_equipment_id ON equipment_plates(equipment_id);
 
 -- Seed data: default exercises
