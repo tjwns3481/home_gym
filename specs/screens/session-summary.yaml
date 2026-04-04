@@ -1,0 +1,124 @@
+version: "2.0"
+
+screen:
+  name: 세션 요약
+  route: /session/:id
+  layout: full-width
+
+data_requirements:
+  - resource: sessions
+    needs: [id, date, total_volume_kg, duration_minutes, memo]
+    filters: { id: ":id" }
+
+  - resource: sets
+    needs: [set_number, reps, weight_kg, volume_kg, exercise_id, notes]
+    filters: { session_id: ":id" }
+
+  - resource: exercises
+    needs: [id, name, category]
+
+  - resource: personal_records
+    needs: [exercise_name, max_weight_kg]
+
+components:
+  - id: session_header
+    type: detail
+    position: main
+    function: 세션 날짜, 시간, 총 볼륨 표시
+    data_source:
+      resource: sessions
+    events:
+      - on: click:close
+        do: 대시보드로 이동
+
+  - id: exercise_detail_list
+    type: list
+    position: main
+    function: 운동별 세트 상세 목록 (세트번호, 횟수, 무게, 볼륨)
+    data_source:
+      resource: sets
+    events:
+      - on: click:set_row
+        do: 세트 수정 모달 표시
+
+  - id: set_edit_modal
+    type: form
+    position: overlay
+    function: 개별 세트 횟수/무게 수정
+    events:
+      - on: submit
+        do: 세트 데이터 업데이트
+      - on: click:delete
+        do: 해당 세트 삭제
+
+  - id: comparison_card
+    type: card
+    position: main
+    function: 지난번 동일 운동과의 비교 (횟수, 볼륨 변화율)
+    data_source:
+      resource: sets
+    events:
+      - on: click:detail
+        do: 히스토리에서 해당 운동 필터
+
+  - id: pr_card
+    type: card
+    position: main
+    function: PR 달성 여부 표시 (최대 무게, 총 볼륨 신기록)
+    data_source:
+      resource: personal_records
+    events:
+      - on: click:record
+        do: 해당 운동 히스토리 필터
+
+  - id: memo_input
+    type: form
+    position: main
+    function: 세션 메모 입력/수정
+    events:
+      - on: blur
+        do: 메모 자동 저장
+
+  - id: action_buttons
+    type: card
+    position: main
+    function: 저장/수정/삭제 액션 버튼
+    events:
+      - on: click:save
+        do: 세션 저장 후 대시보드로 이동
+      - on: click:delete
+        do: 확인 다이얼로그 후 세션 삭제
+
+connections:
+  navigations:
+    - from: action_buttons
+      to: /
+    - from: session_header
+      to: /
+
+  shared_components:
+    - app_header
+
+tests:
+  - name: 세션 상세 로드
+    when: 운동 종료 후 세션 요약 진입
+    then:
+      - 세션 날짜, 시간, 총 볼륨 표시
+      - 운동별 세트 상세 목록 표시
+
+  - name: 지난번 비교
+    when: 동일 운동의 이전 기록이 있을 때
+    then:
+      - 지난번 대비 횟수/볼륨 변화율 표시
+
+  - name: 세트 수정
+    when: 세트 행 클릭 후 횟수 변경
+    then:
+      - 수정 모달에서 값 변경 가능
+      - 저장 시 총 볼륨 자동 재계산
+
+  - name: 세션 저장
+    when: 저장 버튼 클릭
+    then:
+      - DB에 세션 저장
+      - 대시보드(/)로 이동

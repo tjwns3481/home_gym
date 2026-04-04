@@ -1,0 +1,120 @@
+version: "2.0"
+
+screen:
+  name: 설정
+  route: /settings
+  layout: full-width
+
+data_requirements:
+  - resource: camera_devices
+    needs: [id, name, resolution]
+
+  - resource: equipment
+    needs: [id, name, category, weight_kg, description]
+
+  - resource: equipment_plates
+    needs: [id, equipment_id, weight_kg, color, quantity]
+
+  - resource: settings
+    needs: [key, value, data_type]
+
+components:
+  - id: settings_tabs
+    type: navigation
+    position: main
+    function: 카메라/기구/기타 설정 탭 전환
+    events:
+      - on: click:tab
+        do: 선택한 설정 섹션 표시
+
+  - id: camera_settings
+    type: form
+    position: main
+    function: 카메라 선택, 해상도, FPS, 밝기 조정
+    data_source:
+      resource: camera_devices
+    events:
+      - on: change:camera
+        do: 선택 카메라로 전환
+      - on: click:preview
+        do: 카메라 라이브 프리뷰 표시
+      - on: change:brightness
+        do: 밝기 실시간 조정
+
+  - id: equipment_list
+    type: list
+    position: main
+    function: 등록된 기구 목록 (바벨, 덤벨 등) + 플레이트
+    data_source:
+      resource: equipment
+    events:
+      - on: click:edit
+        do: 기구 수정 모달 표시
+      - on: click:delete
+        do: 확인 후 기구 삭제
+
+  - id: equipment_add_modal
+    type: form
+    position: overlay
+    function: 새 기구 등록 (종류, 이름, 무게, 플레이트)
+    events:
+      - on: submit
+        do: 기구 + 플레이트 저장
+      - on: click:add_plate
+        do: 플레이트 입력 행 추가
+
+  - id: general_settings
+    type: form
+    position: main
+    function: 인식 신뢰도 임계값, UI 테마, 데이터 관리
+    data_source:
+      resource: settings
+    events:
+      - on: change:threshold
+        do: 신뢰도 임계값 업데이트
+      - on: click:export
+        do: CSV/JSON 데이터 내보내기
+      - on: click:backup
+        do: DB 백업 실행
+
+  - id: save_button
+    type: card
+    position: main
+    function: 설정 저장 후 대시보드 복귀
+    events:
+      - on: click
+        do: 모든 설정 저장 후 / 로 이동
+
+connections:
+  navigations:
+    - from: save_button
+      to: /
+
+  shared_components:
+    - app_header
+    - tab_navigation
+
+tests:
+  - name: 카메라 장치 목록 로드
+    when: 카메라 설정 탭 진입
+    then:
+      - 시스템 카메라 목록 표시
+      - 현재 선택된 카메라 하이라이트
+
+  - name: 기구 등록
+    when: "+ 기구 추가" 클릭 후 바벨 정보 입력
+    then:
+      - 기구 + 플레이트 정보 저장
+      - 기구 목록에 추가된 항목 표시
+
+  - name: 기구 삭제
+    when: 기구 삭제 버튼 클릭
+    then:
+      - 확인 다이얼로그 표시
+      - 확인 시 기구 및 연관 플레이트 삭제
+
+  - name: 설정 저장
+    when: 저장 버튼 클릭
+    then:
+      - 모든 변경사항 DB 저장
+      - 대시보드(/)로 이동

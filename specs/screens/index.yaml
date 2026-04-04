@@ -1,0 +1,32 @@
+version: "2.0"
+
+screens:
+  - id: dashboard
+    name: 대시보드 홈
+    route: /
+    file: dashboard.yaml
+    status: MVP
+
+  - id: camera-view
+    name: 카메라 뷰
+    route: /workout
+    file: camera-view.yaml
+    status: MVP
+
+  - id: session-summary
+    name: 세션 요약
+    route: /session/:id
+    file: session-summary.yaml
+    status: MVP
+
+  - id: history
+    name: 히스토리
+    route: /history
+    file: history.yaml
+    status: MVP
+
+  - id: settings
+    name: 설정
+    route: /settings
+    file: settings.yaml
+    status: MVP

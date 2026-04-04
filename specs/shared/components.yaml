@@ -1,0 +1,40 @@
+version: "2.0"
+
+shared_components:
+  - id: app_header
+    type: navigation
+    position: header
+    function: 앱 타이틀 "HomeLift" + 설정 아이콘 + 메뉴 아이콘
+    used_by: [dashboard, camera-view, session-summary, history, settings]
+    events:
+      - on: click:settings
+        do: /settings로 이동
+
+  - id: tab_navigation
+    type: navigation
+    position: header
+    function: 대시보드/히스토리/설정 탭 전환 (하이라이트 현재 탭)
+    used_by: [dashboard, history]
+    events:
+      - on: click:tab
+        do: 선택 탭 화면으로 이동
+
+  - id: confirm_dialog
+    type: form
+    position: overlay
+    function: 삭제/종료 등 위험 액션 확인 다이얼로그
+    used_by: [camera-view, session-summary, settings]
+    events:
+      - on: click:confirm
+        do: 확인 액션 실행
+      - on: click:cancel
+        do: 다이얼로그 닫기
+
+  - id: toast_notification
+    type: detail
+    position: overlay
+    function: 저장 성공/실패 등 피드백 토스트 알림
+    used_by: [session-summary, settings]
+    events:
+      - on: timeout
+        do: 자동 사라짐 (3초)

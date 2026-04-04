@@ -1,0 +1,104 @@
+version: "2.0"
+
+screen:
+  name: 대시보드 홈
+  route: /
+  layout: dashboard
+
+data_requirements:
+  - resource: today_summary
+    needs: [session, exercises, total_volume_kg]
+
+  - resource: weekly_stats
+    needs: [session_count, total_volume_kg, exercise_count]
+
+  - resource: personal_records
+    needs: [exercise_name, max_weight_kg]
+
+components:
+  - id: tab_navigation
+    type: navigation
+    position: header
+    function: 대시보드/히스토리/설정 탭 전환
+    events:
+      - on: click:tab
+        do: 선택 탭 화면으로 이동
+
+  - id: today_summary_card
+    type: card
+    position: main
+    function: 오늘 운동 요약 표시 (없으면 빈 상태 안내)
+    data_source:
+      resource: today_summary
+    events:
+      - on: click:card
+        do: 세션 요약 화면으로 이동 (/session/:id)
+
+  - id: weekly_stats_card
+    type: card
+    position: main
+    function: 지난 7일 세션 수, 총 볼륨, 운동 종류 표시
+    data_source:
+      resource: weekly_stats
+    events:
+      - on: click:detail
+        do: 히스토리 화면으로 이동 (필터: 7일)
+
+  - id: personal_records_card
+    type: card
+    position: main
+    function: 운동별 최대 무게 PR 목록 표시
+    data_source:
+      resource: personal_records
+    events:
+      - on: click:record
+        do: 해당 운동 히스토리 필터링
+
+  - id: start_workout_button
+    type: card
+    position: main
+    function: 운동 시작 CTA 버튼
+    events:
+      - on: click
+        do: 카메라 뷰 화면으로 이동 (/workout)
+
+connections:
+  navigations:
+    - from: tab_navigation
+      to: /history
+    - from: tab_navigation
+      to: /settings
+    - from: start_workout_button
+      to: /workout
+    - from: today_summary_card
+      to: /session/:id
+    - from: weekly_stats_card
+      to: /history
+
+  shared_components:
+    - app_header
+    - tab_navigation
+
+tests:
+  - name: 초기 로드 (운동 있음)
+    when: 오늘 운동 기록이 있는 상태에서 접속
+    then:
+      - 오늘 운동 요약 카드에 운동명, 횟수, 볼륨 표시
+      - 주간 통계 카드 표시
+      - PR 목록 표시
+
+  - name: 초기 로드 (운동 없음)
+    when: 오늘 운동 기록이 없는 상태에서 접속
+    then:
+      - "아직 운동하지 않았습니다" 빈 상태 안내
+      - 운동 시작 버튼 강조
+
+  - name: 운동 시작
+    when: 운동 시작 버튼 클릭
+    then:
+      - /workout 화면으로 이동
+
+  - name: 데이터 로드 실패
+    when: SQLite 쿼리 실패
+    then:
+      - 에러 메시지 및 재시도 버튼 표시

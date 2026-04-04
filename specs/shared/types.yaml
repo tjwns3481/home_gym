@@ -1,0 +1,58 @@
+version: "2.0"
+
+types:
+  Exercise:
+    fields:
+      id: text
+      name: string
+      category: string
+
+  Session:
+    fields:
+      id: text
+      date: date
+      total_volume_kg: number
+      duration_minutes: number
+      memo: text | null
+
+  Set:
+    fields:
+      id: text
+      session_id: text
+      exercise_id: text
+      set_number: integer
+      reps: integer
+      weight_kg: number
+      volume_kg: number
+      notes: text | null
+
+  Equipment:
+    fields:
+      id: text
+      name: string
+      category: string
+      weight_kg: number
+
+  Plate:
+    fields:
+      id: text
+      equipment_id: text
+      weight_kg: number
+      color: string
+      quantity: integer
+
+  RecognitionResult:
+    description: Python sidecar 실시간 인식 결과
+    fields:
+      exercise: string
+      rep_count: integer
+      weight_kg: number
+      confidence: number
+      landmarks: array
+
+  ConfidenceLevel:
+    description: 포즈 인식 신뢰도 등급
+    values:
+      high: "> 0.8 (녹색)"
+      medium: "0.6 ~ 0.8 (노란색)"
+      low: "< 0.6 (빨간색)"

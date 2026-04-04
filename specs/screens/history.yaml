@@ -1,0 +1,112 @@
+version: "2.0"
+
+screen:
+  name: 히스토리
+  route: /history
+  layout: full-width
+
+data_requirements:
+  - resource: sessions
+    needs: [id, date, total_volume_kg, duration_minutes]
+    filters: { page: "?page", exercise: "?exercise", period: "?period" }
+
+  - resource: sets
+    needs: [exercise_id, reps, weight_kg, volume_kg]
+    filters: { session_id: ":sessions" }
+
+  - resource: exercises
+    needs: [id, name, category]
+
+  - resource: exercise_stats
+    needs: [exercise_name, max_weight_kg, total_volume_30d, session_count]
+
+  - resource: growth_trend
+    needs: [date, exercise_id, weight_kg]
+    filters: { exercise_id: "?exercise" }
+
+components:
+  - id: tab_navigation
+    type: navigation
+    position: header
+    function: 대시보드/히스토리/설정 탭 전환
+    events:
+      - on: click:tab
+        do: 선택 탭 화면으로 이동
+
+  - id: filter_bar
+    type: form
+    position: main
+    function: 운동 종류, 기간, 검색 필터
+    events:
+      - on: change:filter
+        do: 필터 적용 후 세션 목록 갱신
+      - on: input:search
+        do: 운동명/날짜 검색
+
+  - id: session_list
+    type: list
+    position: main
+    function: 날짜별 세션 카드 목록 (운동명, 볼륨, 시간)
+    data_source:
+      resource: sessions
+    events:
+      - on: click:session
+        do: 세션 요약 화면으로 이동 (/session/:id)
+      - on: scroll:end
+        do: 다음 페이지 로드
+
+  - id: exercise_stats_card
+    type: card
+    position: main
+    function: 운동별 최대 무게, 30일 볼륨, 세션 수 통계
+    data_source:
+      resource: exercise_stats
+    events:
+      - on: click:exercise
+        do: 해당 운동으로 필터링
+
+  - id: growth_chart
+    type: detail
+    position: main
+    function: 운동별 최대 무게 추이 라인 차트
+    data_source:
+      resource: growth_trend
+    events:
+      - on: click:data_point
+        do: 해당 날짜 세션으로 이동
+
+connections:
+  navigations:
+    - from: tab_navigation
+      to: /
+    - from: tab_navigation
+      to: /settings
+    - from: session_list
+      to: /session/:id
+
+  shared_components:
+    - app_header
+    - tab_navigation
+
+tests:
+  - name: 세션 목록 로드
+    when: 히스토리 탭 진입
+    then:
+      - 최근 세션 20개 날짜순 표시
+      - 각 세션에 운동명, 볼륨, 시간 표시
+
+  - name: 운동별 필터링
+    when: 필터에서 "Bench Press" 선택
+    then:
+      - Bench Press 포함 세션만 표시
+      - 성장 추이 차트에 Bench Press 데이터 표시
+
+  - name: 세션 상세 이동
+    when: 세션 카드의 상세 보기 클릭
+    then:
+      - /session/:id로 이동 (읽기 전용)
+
+  - name: 페이지네이션
+    when: 목록 하단 스크롤
+    then:
+      - 다음 20개 세션 추가 로드

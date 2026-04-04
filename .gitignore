@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+frontend/src-tauri/target/
+python/dist/
+python/build/
+python/__pycache__/
+python/**/__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-journal
+*.db-wal
+
+# Python
+*.egg-info/
+venv/
+.venv/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tauri
+WixTools/

@@ -1,0 +1,39 @@
+{
+  "project_id": "13090142916650676973",
+  "project_name": "HomeLift - AI 홈트레이닝",
+  "design_system_id": "7405959651755880337",
+  "generated_at": "2026-04-04",
+  "stitch_url": "https://stitch.withgoogle.com/p/13090142916650676973",
+  "screens": {
+    "dashboard": {
+      "screen_id": "b25aa0582a7a48eb9518ed3a91412af9",
+      "title": "HomeLift Dashboard",
+      "image": "design/screens/dashboard.png",
+      "html": "design/html/dashboard.html"
+    },
+    "camera-view": {
+      "screen_id": "aee7750e10fc431c964e6129e161bdb9",
+      "title": "HomeLift Workout Camera View",
+      "image": "design/screens/camera-view.png",
+      "html": "design/html/camera-view.html"
+    },
+    "session-summary": {
+      "screen_id": "ab7c0d9ca72d4eed8f34ea84ea5fc316",
+      "title": "HomeLift Session Summary",
+      "image": "design/screens/session-summary.png",
+      "html": "design/html/session-summary.html"
+    },
+    "history": {
+      "screen_id": "97b9747d6fa643829bd179c8f69eeaef",
+      "title": "HomeLift History",
+      "image": "design/screens/history.png",
+      "html": "design/html/history.html"
+    },
+    "settings": {
+      "screen_id": "dcc0214a2d2a4930b469fd817c612e10",
+      "title": "HomeLift Settings - Camera",
+      "image": "design/screens/settings.png",
+      "html": "design/html/settings.html"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+version: "2.0"
+
+resources:
+  exercises:
+    description: 운동 종류 마스터 데이터
+    fields:
+      id: { type: text, pk: true }
+      name: { type: string, unique: true }
+      category: { type: string }
+      created_at: { type: datetime }
+      updated_at: { type: datetime }
+
+  sessions:
+    description: 운동 세션 (1회 운동 단위)
+    fields:
+      id: { type: text, pk: true }
+      date: { type: date }
+      total_volume_kg: { type: number }
+      duration_minutes: { type: number }
+      memo: { type: text, nullable: true }
+      created_at: { type: datetime }
+      updated_at: { type: datetime }
+
+  sets:
+    description: 개별 세트 기록
+    fields:
+      id: { type: text, pk: true }
+      session_id: { type: text, fk: sessions.id }
+      exercise_id: { type: text, fk: exercises.id }
+      set_number: { type: integer }
+      reps: { type: integer }
+      weight_kg: { type: number }
+      volume_kg: { type: number }
+      estimated_at: { type: datetime }
+      notes: { type: text, nullable: true }
+      created_at: { type: datetime }
+
+  equipment:
+    description: 등록된 운동 기구
+    fields:
+      id: { type: text, pk: true }
+      name: { type: string }
+      category: { type: string }
+      weight_kg: { type: number }
+      description: { type: text, nullable: true }
+      created_at: { type: datetime }
+      updated_at: { type: datetime }
+
+  equipment_plates:
+    description: 기구에 속한 플레이트
+    fields:
+      id: { type: text, pk: true }
+      equipment_id: { type: text, fk: equipment.id }
+      weight_kg: { type: number }
+      color: { type: string }
+      quantity: { type: integer }
+      created_at: { type: datetime }
+
+  settings:
+    description: 앱 설정 키-값 저장소
+    fields:
+      key: { type: string, pk: true }
+      value: { type: text }
+      data_type: { type: string }
+      updated_at: { type: datetime }
+
+  # 파생 리소스 (쿼리 기반, 테이블 아님)
+  today_summary:
+    description: 오늘 운동 요약 (파생)
+    derived: true
+    source: [sessions, sets, exercises]
+    fields:
+      session: { type: object, ref: sessions }
+      exercises: { type: array, ref: sets }
+      total_volume_kg: { type: number }
+
+  weekly_stats:
+    description: 주간 통계 (파생)
+    derived: true
+    source: [sessions, sets]
+    fields:
+      session_count: { type: integer }
+      total_volume_kg: { type: number }
+      exercise_count: { type: integer }
+
+  personal_records:
+    description: 운동별 개인 최고 기록 (파생)
+    derived: true
+    source: [sets, exercises]
+    fields:
+      exercise_id: { type: text }
+      exercise_name: { type: string }
+      max_weight_kg: { type: number }
+
+  exercise_stats:
+    description: 운동별 통계 (파생)
+    derived: true
+    source: [sets, sessions, exercises]
+    fields:
+      exercise_id: { type: text }
+      exercise_name: { type: string }
+      max_weight_kg: { type: number }
+      total_volume_30d: { type: number }
+      session_count: { type: integer }
+
+  growth_trend:
+    description: 성장 추이 데이터 (파생)
+    derived: true
+    source: [sets]
+    fields:
+      date: { type: date }
+      exercise_id: { type: text }
+      weight_kg: { type: number }
+
+  camera_devices:
+    description: 시스템 카메라 장치 목록 (런타임)
+    runtime: true
+    fields:
+      id: { type: string }
+      name: { type: string }
+      resolution: { type: string }
+
+  recognition_result:
+    description: Python sidecar 운동 인식 결과 (실시간)
+    runtime: true
+    fields:
+      exercise: { type: string }
+      rep_count: { type: integer }
+      weight_kg: { type: number }
+      confidence: { type: number }
+      landmarks: { type: array }
