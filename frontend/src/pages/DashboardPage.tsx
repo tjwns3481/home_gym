@@ -42,9 +42,9 @@ function ErrorState({ onRetry }: ErrorStateProps) {
       className="flex flex-col items-center justify-center gap-4 p-8 text-center"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-lg font-semibold text-zinc-200">Failed to load dashboard</p>
+        <p className="text-lg font-semibold text-zinc-200">대시보드를 불러오지 못했습니다</p>
         <p className="text-sm text-zinc-500">
-          Could not connect to the database. Please try again.
+          데이터베이스에 연결할 수 없습니다. 다시 시도해주세요.
         </p>
       </div>
       <button
@@ -52,7 +52,7 @@ function ErrorState({ onRetry }: ErrorStateProps) {
         className="min-h-[44px] min-w-[44px] px-6 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 font-medium rounded-lg transition-colors duration-150"
         aria-label="Retry loading dashboard"
       >
-        Retry
+        다시 시도
       </button>
     </div>
   );
@@ -122,7 +122,7 @@ export default function DashboardPage() {
         onClick={() => navigate('/workout')}
         className="min-h-[44px] w-full py-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold rounded-xl transition-colors duration-150 text-base"
       >
-        Start Workout
+        운동 시작
       </button>
     </div>
   );

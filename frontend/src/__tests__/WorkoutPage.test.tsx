@@ -550,7 +550,6 @@ describe('WorkoutPage', () => {
   });
 
   it('calls close_camera when navigating away', async () => {
-    const user = userEvent.setup();
     const { unmount } = renderWorkout();
     await waitFor(() => {
       expect(screen.getByTestId('end-workout-btn')).toBeInTheDocument();

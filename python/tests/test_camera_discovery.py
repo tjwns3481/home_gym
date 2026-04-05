@@ -199,7 +199,7 @@ class TestListCamerasCommand:
 
     def test_list_cameras_returns_success(self):
         """list_cameras command returns status='success'."""
-        def fake_enumerate():
+        def fake_enumerate(*, refresh: bool = False):
             return []
 
         with patch("camera.discovery.enumerate_cameras", fake_enumerate):

@@ -174,6 +174,22 @@ export function initCamera(cameraId?: string): Promise<void> {
   return invoke('init_camera', { cameraId: cameraId ?? null });
 }
 
+export function getFrameResult(): Promise<{
+  pose_detected: boolean;
+  exercise: string;
+  confidence: number;
+  rep_count: number;
+  partial_body: boolean;
+  landmarks: Array<{ x: number; y: number; z: number; visibility: number }>;
+  frame: string; // base64 JPEG from OpenCV
+}> {
+  return invoke('get_frame_result');
+}
+
+export function resetRepCounter(): Promise<{ rep_count: number }> {
+  return invoke('reset_rep_counter');
+}
+
 export function processFrame(frameBase64: string): Promise<RecognitionResult> {
   return invoke('process_frame', { frameBase64 });
 }

@@ -25,16 +25,16 @@ export default function WeeklyStatsCard({ stats }: WeeklyStatsCardProps) {
       className="bg-zinc-800 rounded-xl p-6 flex flex-col gap-4"
     >
       <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-        This Week
+        이번 주
       </h2>
 
       <div className="grid grid-cols-3 gap-4">
-        <StatItem label="Sessions" value={stats.session_count} />
+        <StatItem label="세션" value={stats.session_count} />
         <StatItem
-          label="Volume"
+          label="볼륨"
           value={`${stats.total_volume_kg.toLocaleString()} kg`}
         />
-        <StatItem label="Exercises" value={stats.exercise_count} />
+        <StatItem label="운동 수" value={stats.exercise_count} />
       </div>
     </div>
   );

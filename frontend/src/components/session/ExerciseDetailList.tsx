@@ -52,7 +52,7 @@ function SetRow({ set, onEdit }: SetRowProps) {
         data-testid="set-reps"
         className="text-sm text-zinc-200 w-16"
       >
-        {set.reps} reps
+        {set.reps} 회
       </span>
       <span
         data-testid="set-weight"
@@ -64,7 +64,7 @@ function SetRow({ set, onEdit }: SetRowProps) {
         data-testid="set-volume"
         className="text-sm text-zinc-400 flex-1"
       >
-        {set.volume_kg} kg vol
+        {set.volume_kg} kg 볼륨
       </span>
       <button
         data-testid={`edit-set-${set.id}`}
@@ -72,7 +72,7 @@ function SetRow({ set, onEdit }: SetRowProps) {
         className="text-xs text-zinc-400 hover:text-zinc-100 px-2 py-1 rounded border border-zinc-700 hover:border-zinc-500 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
         aria-label={`Edit set ${set.set_number}`}
       >
-        Edit
+        수정
       </button>
     </div>
   );

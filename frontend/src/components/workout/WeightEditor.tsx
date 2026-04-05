@@ -38,7 +38,7 @@ export default function WeightEditor({
         data-testid="weight-editor-modal"
         className="bg-zinc-800 rounded-2xl p-6 w-80 flex flex-col gap-4 shadow-2xl"
       >
-        <h2 className="text-lg font-bold text-zinc-100">Edit Weight</h2>
+        <h2 className="text-lg font-bold text-zinc-100">무게 수정</h2>
 
         <div className="flex items-center gap-2">
           <input
@@ -60,14 +60,14 @@ export default function WeightEditor({
             onClick={onClose}
             className="flex-1 py-2.5 rounded-lg bg-zinc-700 text-zinc-300 font-semibold hover:bg-zinc-600 transition-colors"
           >
-            Cancel
+            취소
           </button>
           <button
             data-testid="weight-confirm-btn"
             onClick={handleConfirm}
             className="flex-1 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500 transition-colors"
           >
-            Save
+            저장
           </button>
         </div>
       </div>

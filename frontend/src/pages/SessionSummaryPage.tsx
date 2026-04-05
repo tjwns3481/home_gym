@@ -125,16 +125,16 @@ export default function SessionSummaryPage() {
         className="flex flex-col items-center justify-center min-h-screen gap-4 p-6"
       >
         <p className="text-zinc-300 text-lg font-semibold">
-          Failed to load session
+          세션을 불러오지 못했습니다
         </p>
         <p className="text-zinc-500 text-sm">
-          An error occurred while loading session data.
+          세션 데이터를 불러오는 중 오류가 발생했습니다.
         </p>
         <button
           onClick={handleRetry}
           className="px-6 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 rounded-lg transition-colors min-h-[44px]"
         >
-          Retry
+          다시 시도
         </button>
       </main>
     );
@@ -176,14 +176,14 @@ export default function SessionSummaryPage() {
           onClick={() => setShowDeleteConfirm(true)}
           className="flex-none px-5 py-3 text-sm font-semibold text-red-400 border border-red-800 hover:border-red-600 hover:text-red-300 rounded-xl transition-colors min-h-[44px]"
         >
-          Delete Session
+          세션 삭제
         </button>
         <button
           data-testid="action-save-button"
           onClick={() => navigate('/')}
           className="flex-1 px-5 py-3 text-sm font-semibold text-zinc-900 bg-zinc-100 hover:bg-white rounded-xl transition-colors min-h-[44px]"
         >
-          Done
+          완료
         </button>
       </div>
 
@@ -209,11 +209,11 @@ export default function SessionSummaryPage() {
             className="bg-zinc-800 rounded-xl p-6 w-full max-w-sm mx-4 flex flex-col gap-4 shadow-xl"
           >
             <h2 className="text-lg font-semibold text-zinc-100">
-              Delete Session?
+              세션을 삭제할까요?
             </h2>
             <p className="text-sm text-zinc-400">
-              This will permanently delete this session and all associated sets.
-              This action cannot be undone.
+              이 세션과 관련된 모든 세트가 영구적으로 삭제됩니다.
+              이 작업은 되돌릴 수 없습니다.
             </p>
             <div className="flex gap-3 pt-1">
               <button
@@ -222,7 +222,7 @@ export default function SessionSummaryPage() {
                 disabled={isDeleting}
                 className="flex-1 px-4 py-2 text-sm text-zinc-400 hover:text-zinc-200 border border-zinc-600 hover:border-zinc-400 rounded-lg transition-colors min-h-[44px]"
               >
-                Cancel
+                취소
               </button>
               <button
                 data-testid="confirm-delete-button"
@@ -230,7 +230,7 @@ export default function SessionSummaryPage() {
                 disabled={isDeleting}
                 className="flex-1 px-4 py-2 text-sm font-semibold text-red-400 border border-red-800 hover:border-red-600 rounded-lg transition-colors min-h-[44px] disabled:opacity-50"
               >
-                {isDeleting ? 'Deleting...' : 'Delete'}
+                {isDeleting ? '삭제 중...' : '삭제'}
               </button>
             </div>
           </div>

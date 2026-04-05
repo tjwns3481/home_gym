@@ -44,7 +44,7 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <span className="text-zinc-400 text-sm">Loading settings…</span>
+        <span className="text-zinc-400 text-sm">설정을 불러오는 중…</span>
       </div>
     );
   }
@@ -52,13 +52,13 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-3 py-12">
-        <p className="text-red-400 text-sm">Failed to load settings.</p>
+        <p className="text-red-400 text-sm">설정을 불러오지 못했습니다.</p>
         <button
           onClick={() => refetch()}
           className="px-4 py-2 text-sm font-medium rounded-md bg-zinc-700 text-zinc-100 hover:bg-zinc-600 transition-colors min-h-[44px] min-w-[44px]"
           aria-label="Retry loading settings"
         >
-          Retry
+          다시 시도
         </button>
       </div>
     );
@@ -73,7 +73,7 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
             htmlFor="confidence-threshold"
             className="text-sm font-medium text-zinc-300"
           >
-            Confidence Threshold
+            신뢰도 임계값
           </label>
           <span className="text-sm font-mono text-blue-400">
             {parseFloat(confidenceThreshold).toFixed(2)}
@@ -91,14 +91,13 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
           className="w-full accent-blue-500 min-h-[44px]"
         />
         <p className="text-xs text-zinc-500">
-          Minimum confidence score (0.0–1.0) for exercise recognition. Higher values
-          reduce false positives.
+          운동 인식을 위한 최소 신뢰도 점수 (0.0–1.0). 값이 높을수록 오탐지가 줄어듭니다.
         </p>
       </div>
 
       {/* Data management */}
       <div className="flex flex-col gap-3 bg-zinc-800 rounded-lg p-4 border border-zinc-700">
-        <p className="text-sm font-medium text-zinc-300">Data Management</p>
+        <p className="text-sm font-medium text-zinc-300">데이터 관리</p>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -108,7 +107,7 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
             className="px-4 py-2 text-sm font-medium rounded-md bg-zinc-700 text-zinc-200 hover:bg-zinc-600 transition-colors min-h-[44px]"
             aria-label="Export data"
           >
-            Export Data
+            데이터 내보내기
           </button>
           <button
             type="button"
@@ -118,7 +117,7 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
             className="px-4 py-2 text-sm font-medium rounded-md bg-zinc-700 text-zinc-200 hover:bg-zinc-600 transition-colors min-h-[44px]"
             aria-label="Backup"
           >
-            Backup
+            백업
           </button>
         </div>
       </div>
@@ -132,16 +131,16 @@ export default function GeneralSettings({ onSaveSuccess }: GeneralSettingsProps)
           className="px-6 py-2 text-sm font-medium rounded-md bg-blue-600 text-white hover:bg-blue-500 transition-colors disabled:opacity-50 min-h-[44px]"
           aria-label="Save general settings"
         >
-          {saveMutation.isPending ? 'Saving…' : 'Save'}
+          {saveMutation.isPending ? '저장 중…' : '저장'}
         </button>
         {saveSuccess && (
           <span className="text-sm text-green-400" role="status">
-            Saved successfully.
+            저장되었습니다.
           </span>
         )}
         {saveMutation.isError && (
           <span className="text-sm text-red-400" role="alert">
-            Failed to save settings.
+            설정 저장에 실패했습니다.
           </span>
         )}
       </div>

@@ -76,7 +76,6 @@ function makeQueryClient() {
   });
 }
 
-let navigateTo = '';
 function renderDashboard() {
   const qc = makeQueryClient();
   return render(
@@ -95,7 +94,6 @@ function renderDashboard() {
 }
 
 beforeEach(() => {
-  navigateTo = '';
   vi.clearAllMocks();
 });
 

@@ -7,7 +7,7 @@ import WeightEditor from '../components/workout/WeightEditor';
 import RestTimer from '../components/workout/RestTimer';
 import SessionLog from '../components/workout/SessionLog';
 import { useCameraStore } from '../stores/useCameraStore';
-import { initCamera, processFrame, closeCamera, createSession, createSet } from '../lib/invoke';
+import { initCamera, closeCamera, createSession, updateSession, createSet } from '../lib/invoke';
 import type { Set, RecognitionResult } from '../types';
 
 // ---------------------------------------------------------------------------
@@ -26,9 +26,9 @@ function EndWorkoutDialog({ onConfirm, onCancel, isSaving }: EndWorkoutDialogPro
         data-testid="end-workout-dialog"
         className="bg-zinc-800 rounded-2xl p-6 w-80 flex flex-col gap-4 shadow-2xl"
       >
-        <h2 className="text-lg font-bold text-zinc-100">End Workout?</h2>
+        <h2 className="text-lg font-bold text-zinc-100">운동을 종료할까요?</h2>
         <p className="text-sm text-zinc-400">
-          Your session will be saved and you'll see the summary.
+          세션이 저장되고 요약을 볼 수 있습니다.
         </p>
         <div className="flex gap-3">
           <button
@@ -37,7 +37,7 @@ function EndWorkoutDialog({ onConfirm, onCancel, isSaving }: EndWorkoutDialogPro
             disabled={isSaving}
             className="flex-1 py-2.5 rounded-lg bg-zinc-700 text-zinc-300 font-semibold hover:bg-zinc-600 disabled:opacity-50 transition-colors"
           >
-            Keep Going
+            계속하기
           </button>
           <button
             data-testid="end-workout-confirm-btn"
@@ -45,7 +45,7 @@ function EndWorkoutDialog({ onConfirm, onCancel, isSaving }: EndWorkoutDialogPro
             disabled={isSaving}
             className="flex-1 py-2.5 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 disabled:opacity-50 transition-colors"
           >
-            {isSaving ? 'Saving…' : 'End Workout'}
+            {isSaving ? '저장 중…' : '운동 종료'}
           </button>
         </div>
       </div>
@@ -108,24 +108,17 @@ export default function WorkoutPage() {
   }, []);
 
   // ---------------------------------------------------------------------------
-  // Frame processing callback (throttled via rAF in CameraFeed)
+  // Result callback — called by CameraFeed each time a frame is processed
   // ---------------------------------------------------------------------------
-  const processingRef = useRef(false);
-
-  const handleFrame = useCallback(
-    async (frameBase64: string) => {
-      if (processingRef.current) return;
-      processingRef.current = true;
-      try {
-        const result: RecognitionResult = await processFrame(frameBase64);
-        setLatestResult(result);
-        setExerciseName(result.exercise || '—');
+  const handleResult = useCallback(
+    (result: RecognitionResult) => {
+      setLatestResult(result);
+      if (result.exercise && result.exercise !== 'Unknown') {
+        setExerciseName(result.exercise);
+      }
+      // Sync rep count from ML pipeline
+      if (result.rep_count > 0) {
         setRepCount(result.rep_count);
-        setWeightKg(result.weight_kg);
-      } catch {
-        // Silently ignore frame errors
-      } finally {
-        processingRef.current = false;
       }
     },
     [setLatestResult],
@@ -160,6 +153,7 @@ export default function WorkoutPage() {
       const today = new Date().toISOString().split('T')[0];
 
       const session = await createSession({ date: today });
+      await updateSession(session.id, { duration_minutes: durationMinutes });
 
       // Save all completed sets
       await Promise.all(
@@ -274,12 +268,12 @@ export default function WorkoutPage() {
             }
           >
             {status === 'running'
-              ? 'Live'
+              ? '라이브'
               : status === 'starting'
-                ? 'Starting…'
+                ? '시작 중…'
                 : status === 'error'
-                  ? 'Error'
-                  : 'Idle'}
+                  ? '오류'
+                  : '대기 중'}
           </span>
         </div>
 
@@ -310,7 +304,7 @@ export default function WorkoutPage() {
               onClick={handleRetry}
               className="px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500 transition-colors"
             >
-              Retry
+              다시 시도
             </button>
           </div>
         ) : (
@@ -318,7 +312,7 @@ export default function WorkoutPage() {
             <CameraFeed
               latestResult={currentResult}
               isRunning={isRunning}
-              onFrame={isRunning ? handleFrame : undefined}
+              onResult={isRunning ? handleResult : undefined}
             />
           </div>
         )}
@@ -330,14 +324,14 @@ export default function WorkoutPage() {
             disabled={repCount <= 0}
             className="flex-1 py-3 rounded-xl bg-blue-600 text-white font-semibold disabled:opacity-40 hover:bg-blue-500 transition-colors"
           >
-            Log Set {currentSetNumber}
+            세트 기록 {currentSetNumber}
           </button>
           <button
             data-testid="end-workout-btn"
             onClick={() => setShowEndDialog(true)}
             className="py-3 px-5 rounded-xl bg-zinc-700 text-zinc-200 font-semibold hover:bg-zinc-600 transition-colors"
           >
-            End Workout
+            운동 종료
           </button>
         </div>
       </div>
@@ -370,7 +364,7 @@ export default function WorkoutPage() {
           onClick={() => setShowWeightEditor(true)}
           className="flex items-center justify-between w-full px-4 py-3 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors"
         >
-          <span className="text-sm text-zinc-400 font-medium">Weight</span>
+          <span className="text-sm text-zinc-400 font-medium">무게</span>
           <span className="text-lg font-bold text-zinc-100">
             {weightKg} <span className="text-sm font-normal text-zinc-400">kg</span>
           </span>

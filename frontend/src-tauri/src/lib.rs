@@ -74,9 +74,11 @@ pub fn run() {
             commands::settings::set_setting,
             // sidecar / camera
             commands::sidecar::init_camera,
+            commands::sidecar::get_frame_result,
             commands::sidecar::process_frame,
             commands::sidecar::close_camera,
             commands::sidecar::list_camera_devices,
+            commands::sidecar::reset_rep_counter,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

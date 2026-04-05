@@ -673,7 +673,6 @@ describe('Verification: session_list → /session/:id navigation', () => {
   it('session card click navigates to the correct session ID path', async () => {
     const user = userEvent.setup();
 
-    let navigatedPath = '';
     const TestComponent = () => {
       const qc = makeQueryClient();
       return (
@@ -683,18 +682,7 @@ describe('Verification: session_list → /session/:id navigation', () => {
               <Route path="/history" element={<HistoryPage />} />
               <Route
                 path="/session/:id"
-                element={
-                  <div
-                    data-testid="session-detail-page"
-                    ref={(el) => {
-                      if (el) {
-                        navigatedPath = window.location.pathname;
-                      }
-                    }}
-                  >
-                    Session Detail
-                  </div>
-                }
+                element={<div data-testid="session-detail-page">Session Detail</div>}
               />
             </Routes>
           </MemoryRouter>

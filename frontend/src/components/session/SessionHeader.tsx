@@ -6,7 +6,7 @@ interface SessionHeaderProps {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -37,7 +37,7 @@ export default function SessionHeader({ session }: SessionHeaderProps) {
               data-testid="session-duration"
               className="text-sm text-zinc-400"
             >
-              {session.duration_minutes} min
+              {session.duration_minutes} 분
             </span>
           )}
         </div>
@@ -49,7 +49,7 @@ export default function SessionHeader({ session }: SessionHeaderProps) {
             {formatVolume(session.total_volume_kg)}
           </span>
           <span className="text-xs text-zinc-500 uppercase tracking-wider">
-            Total Volume
+            총 볼륨
           </span>
         </div>
       </div>

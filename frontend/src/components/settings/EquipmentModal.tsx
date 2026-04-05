@@ -115,12 +115,12 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
 
   function validate(): boolean {
     if (!name.trim()) {
-      setFormError('Name is required.');
+      setFormError('이름은 필수입니다.');
       return false;
     }
     const w = parseFloat(weightKg);
     if (isNaN(w) || w < 0) {
-      setFormError('Weight must be a non-negative number.');
+      setFormError('무게는 0 이상의 숫자여야 합니다.');
       return false;
     }
     setFormError(null);
@@ -158,7 +158,7 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-zinc-800">
           <h2 className="text-lg font-semibold text-zinc-100">
-            {isEdit ? 'Edit Equipment' : 'Add Equipment'}
+            {isEdit ? '기구 수정' : '기구 추가'}
           </h2>
           <button
             onClick={onClose}
@@ -177,7 +177,7 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
           {/* Name */}
           <div className="flex flex-col gap-1">
             <label htmlFor="eq-name" className="text-sm font-medium text-zinc-300">
-              Name <span className="text-red-400">*</span>
+              이름 <span className="text-red-400">*</span>
             </label>
             <input
               id="eq-name"
@@ -193,7 +193,7 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
           {/* Category */}
           <div className="flex flex-col gap-1">
             <label htmlFor="eq-category" className="text-sm font-medium text-zinc-300">
-              Category
+              카테고리
             </label>
             <select
               id="eq-category"
@@ -201,18 +201,18 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
               onChange={(e) => setCategory(e.target.value)}
               className="bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[44px]"
             >
-              <option value="barbell">Barbell</option>
-              <option value="dumbbell">Dumbbell</option>
-              <option value="kettlebell">Kettlebell</option>
-              <option value="machine">Machine</option>
-              <option value="other">Other</option>
+              <option value="barbell">바벨</option>
+              <option value="dumbbell">덤벨</option>
+              <option value="kettlebell">케틀벨</option>
+              <option value="machine">머신</option>
+              <option value="other">기타</option>
             </select>
           </div>
 
           {/* Weight */}
           <div className="flex flex-col gap-1">
             <label htmlFor="eq-weight" className="text-sm font-medium text-zinc-300">
-              Base Weight (kg) <span className="text-red-400">*</span>
+              기본 무게 (kg) <span className="text-red-400">*</span>
             </label>
             <input
               id="eq-weight"
@@ -229,14 +229,14 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
           {/* Description */}
           <div className="flex flex-col gap-1">
             <label htmlFor="eq-desc" className="text-sm font-medium text-zinc-300">
-              Description
+              설명
             </label>
             <textarea
               id="eq-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              placeholder="Optional notes"
+              placeholder="메모 (선택)"
               className="bg-zinc-800 border border-zinc-700 rounded-md px-3 py-2 text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
           </div>
@@ -244,7 +244,7 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
           {/* Existing plates (edit mode) */}
           {isEdit && existingPlates.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-zinc-300">Existing Plates</p>
+              <p className="text-sm font-medium text-zinc-300">기존 플레이트</p>
               {existingPlates.map((ep) => (
                 <div
                   key={ep.id}
@@ -259,7 +259,7 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
                     aria-label={`Remove plate ${ep.weight_kg}kg`}
                     className="text-red-400 hover:text-red-300 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                   >
-                    Remove
+                    제거
                   </button>
                 </div>
               ))}
@@ -269,13 +269,13 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
           {/* New plates */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-zinc-300">Add Plates</p>
+              <p className="text-sm font-medium text-zinc-300">플레이트 추가</p>
               <button
                 type="button"
                 onClick={addPlateRow}
                 className="text-blue-400 hover:text-blue-300 text-sm transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center px-2"
               >
-                + Add plate
+                + 플레이트 추가
               </button>
             </div>
             {plates.map((plate, idx) => (
@@ -346,14 +346,14 @@ export default function EquipmentModal({ equipment, onClose }: EquipmentModalPro
               onClick={onClose}
               className="px-4 py-2 text-sm font-medium rounded-md bg-zinc-700 text-zinc-200 hover:bg-zinc-600 transition-colors min-h-[44px]"
             >
-              Cancel
+              취소
             </button>
             <button
               type="submit"
               disabled={isPending}
               className="px-4 py-2 text-sm font-medium rounded-md bg-blue-600 text-white hover:bg-blue-500 transition-colors disabled:opacity-50 min-h-[44px]"
             >
-              {isPending ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Equipment'}
+              {isPending ? '저장 중…' : isEdit ? '변경사항 저장' : '기구 추가'}
             </button>
           </div>
         </form>

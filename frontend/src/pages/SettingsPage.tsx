@@ -12,9 +12,9 @@ interface Tab {
 }
 
 const TABS: Tab[] = [
-  { id: 'camera', label: 'Camera' },
-  { id: 'equipment', label: 'Equipment' },
-  { id: 'general', label: 'General' },
+  { id: 'camera', label: '카메라' },
+  { id: 'equipment', label: '기구' },
+  { id: 'general', label: '일반' },
 ];
 
 export default function SettingsPage() {
@@ -26,7 +26,7 @@ export default function SettingsPage() {
     <div className="flex flex-col h-full animate-fade-in">
       {/* Page heading */}
       <div className="px-5 pt-5 pb-3">
-        <h1 className="text-2xl font-bold text-zinc-100">Settings</h1>
+        <h1 className="text-2xl font-bold text-zinc-100">설정</h1>
       </div>
 
       {/* Sub-tab bar */}

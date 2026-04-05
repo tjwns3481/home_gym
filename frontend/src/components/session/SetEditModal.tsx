@@ -31,12 +31,12 @@ export default function SetEditModal({ set, onSave, onDelete, onCancel }: SetEdi
         data-testid="set-edit-modal"
         className="bg-zinc-800 rounded-xl p-6 w-full max-w-sm mx-4 flex flex-col gap-5 shadow-xl"
       >
-        <h2 className="text-lg font-semibold text-zinc-100">Edit Set #{set.set_number}</h2>
+        <h2 className="text-lg font-semibold text-zinc-100">세트 #{set.set_number} 수정</h2>
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="edit-reps" className="text-sm text-zinc-400">
-              Reps
+              횟수
             </label>
             <input
               id="edit-reps"
@@ -51,7 +51,7 @@ export default function SetEditModal({ set, onSave, onDelete, onCancel }: SetEdi
 
           <div className="flex flex-col gap-1">
             <label htmlFor="edit-weight" className="text-sm text-zinc-400">
-              Weight (kg)
+              무게 (kg)
             </label>
             <input
               id="edit-weight"
@@ -67,7 +67,7 @@ export default function SetEditModal({ set, onSave, onDelete, onCancel }: SetEdi
 
           <div className="flex flex-col gap-1">
             <label htmlFor="edit-notes" className="text-sm text-zinc-400">
-              Notes (optional)
+              메모 (선택)
             </label>
             <textarea
               id="edit-notes"
@@ -86,7 +86,7 @@ export default function SetEditModal({ set, onSave, onDelete, onCancel }: SetEdi
             onClick={handleDelete}
             className="flex-none text-sm text-red-400 hover:text-red-300 border border-red-800 hover:border-red-600 rounded-lg px-3 py-2 transition-colors min-h-[44px]"
           >
-            Delete
+            삭제
           </button>
           <div className="flex-1" />
           <button
@@ -94,14 +94,14 @@ export default function SetEditModal({ set, onSave, onDelete, onCancel }: SetEdi
             onClick={onCancel}
             className="text-sm text-zinc-400 hover:text-zinc-200 border border-zinc-600 hover:border-zinc-400 rounded-lg px-4 py-2 transition-colors min-h-[44px]"
           >
-            Cancel
+            취소
           </button>
           <button
             data-testid="modal-save-button"
             onClick={handleSave}
             className="text-sm text-zinc-900 bg-zinc-100 hover:bg-white rounded-lg px-4 py-2 font-semibold transition-colors min-h-[44px]"
           >
-            Save
+            저장
           </button>
         </div>
       </div>

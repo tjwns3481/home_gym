@@ -10,7 +10,7 @@ export default function SessionLog({ sets, exerciseName }: SessionLogProps) {
     <div className="flex flex-col gap-2 p-4 bg-zinc-800 rounded-xl">
       <div className="flex items-center justify-between mb-1">
         <span className="text-sm text-zinc-400 font-medium uppercase tracking-wider">
-          Session Log
+          세션 로그
         </span>
         {sets.length > 0 && (
           <span className="text-xs text-zinc-500">{sets.length} sets</span>
@@ -22,7 +22,7 @@ export default function SessionLog({ sets, exerciseName }: SessionLogProps) {
           data-testid="session-log-empty"
           className="text-center py-6 text-zinc-500 text-sm"
         >
-          No sets completed yet
+          완료된 세트 없음
         </div>
       ) : (
         <div
@@ -33,8 +33,8 @@ export default function SessionLog({ sets, exerciseName }: SessionLogProps) {
           <div className="grid grid-cols-4 gap-2 px-2 mb-1 text-xs text-zinc-500 uppercase tracking-wider">
             <span>#</span>
             <span>{exerciseName.length > 8 ? exerciseName.slice(0, 8) + '…' : exerciseName}</span>
-            <span>Reps</span>
-            <span>Weight</span>
+            <span>횟수</span>
+            <span>무게</span>
           </div>
 
           {sets.map((set) => (

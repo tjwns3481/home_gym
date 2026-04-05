@@ -12,7 +12,7 @@ function formatVolume(kg: number): string {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('ko-KR', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -32,7 +32,7 @@ function SessionCard({ session, onClick }: SessionCardProps) {
           {formatDate(session.date)}
         </span>
         <span className="text-xs text-zinc-400">
-          {session.duration_minutes} min
+          {session.duration_minutes} 분
         </span>
       </div>
 
@@ -40,7 +40,7 @@ function SessionCard({ session, onClick }: SessionCardProps) {
         <span className="text-sm font-bold text-blue-400">
           {formatVolume(session.total_volume_kg)}
         </span>
-        <span className="text-xs text-zinc-500">total volume</span>
+        <span className="text-xs text-zinc-500">총 볼륨</span>
       </div>
     </button>
   );
@@ -79,7 +79,7 @@ function getYearMonth(dateStr: string): string {
 function formatYearMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split('-');
   const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+  return date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' });
 }
 
 export default function SessionList({ sessions }: SessionListProps) {
@@ -95,9 +95,9 @@ export default function SessionList({ sessions }: SessionListProps) {
         data-testid="session-list-empty"
         className="flex flex-col items-center justify-center py-16 gap-3 text-center"
       >
-        <p className="text-lg font-semibold text-zinc-300">No sessions found</p>
+        <p className="text-lg font-semibold text-zinc-300">세션이 없습니다</p>
         <p className="text-sm text-zinc-500">
-          Adjust the filters or start a new workout to see it here.
+          필터를 변경하거나 새 운동을 시작해보세요.
         </p>
       </div>
     );

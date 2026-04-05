@@ -63,9 +63,9 @@ function ErrorState({ onRetry }: ErrorStateProps) {
       className="flex flex-col items-center justify-center gap-4 p-8 text-center"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-lg font-semibold text-zinc-200">Failed to load history</p>
+        <p className="text-lg font-semibold text-zinc-200">히스토리를 불러오지 못했습니다</p>
         <p className="text-sm text-zinc-500">
-          Could not connect to the database. Please try again.
+          데이터베이스에 연결할 수 없습니다. 다시 시도해주세요.
         </p>
       </div>
       <button
@@ -73,7 +73,7 @@ function ErrorState({ onRetry }: ErrorStateProps) {
         className="min-h-[44px] min-w-[44px] px-6 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-100 font-medium rounded-lg transition-colors duration-150"
         aria-label="Retry loading history"
       >
-        Retry
+        다시 시도
       </button>
     </div>
   );
@@ -196,7 +196,7 @@ export default function HistoryPage() {
       {filteredStats.length > 0 && (
         <section data-testid="exercise-stats-section" className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider px-1">
-            Exercise Stats
+            운동 통계
           </h2>
           <div className="grid grid-cols-2 gap-3">
             {filteredStats.map((stats) => (
@@ -219,7 +219,7 @@ export default function HistoryPage() {
       {/* Session List */}
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider px-1">
-          Sessions
+          세션 목록
         </h2>
         <SessionList sessions={filteredSessions} />
       </section>

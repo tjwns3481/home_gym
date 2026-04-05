@@ -13,10 +13,10 @@ interface FilterBarProps {
 }
 
 const PERIOD_OPTIONS: { value: FilterState['period']; label: string }[] = [
-  { value: 'all', label: 'All Time' },
-  { value: '7d', label: 'Last 7 Days' },
-  { value: '30d', label: 'Last 30 Days' },
-  { value: '90d', label: 'Last 90 Days' },
+  { value: 'all', label: '전체 기간' },
+  { value: '7d', label: '최근 7일' },
+  { value: '30d', label: '최근 30일' },
+  { value: '90d', label: '최근 90일' },
 ];
 
 export default function FilterBar({ exercises, filters, onChange }: FilterBarProps) {
@@ -49,7 +49,7 @@ export default function FilterBar({ exercises, filters, onChange }: FilterBarPro
           className={selectClass}
           aria-label="Filter by exercise"
         >
-          <option value="">All Exercises</option>
+          <option value="">전체 운동</option>
           {exercises.map((ex) => (
             <option key={ex.id} value={ex.id}>
               {ex.name}
@@ -77,7 +77,7 @@ export default function FilterBar({ exercises, filters, onChange }: FilterBarPro
       <input
         data-testid="search-filter"
         type="search"
-        placeholder="Search sessions..."
+        placeholder="세션 검색..."
         value={filters.search}
         onChange={handleSearchChange}
         className="bg-zinc-700 text-zinc-100 text-sm rounded-lg px-3 py-2 min-h-[44px] border border-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder:text-zinc-500 w-full"

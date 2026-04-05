@@ -5,7 +5,7 @@ interface TodaySummaryCardProps {
 }
 
 function formatVolume(kg: number): string {
-  return `${kg.toLocaleString()} kg`;
+  return `${Math.abs(kg).toLocaleString()} kg`;
 }
 
 export default function TodaySummaryCard({ summary }: TodaySummaryCardProps) {
@@ -17,7 +17,7 @@ export default function TodaySummaryCard({ summary }: TodaySummaryCardProps) {
       className="bg-zinc-800 rounded-xl p-6 flex flex-col gap-3"
     >
       <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-        Today
+        오늘
       </h2>
 
       {hasWorkout ? (
@@ -26,17 +26,17 @@ export default function TodaySummaryCard({ summary }: TodaySummaryCardProps) {
             <span className="text-3xl font-bold text-zinc-100">
               {formatVolume(summary.total_volume_kg)}
             </span>
-            <span className="text-sm text-zinc-400">total volume</span>
+            <span className="text-sm text-zinc-400">총 볼륨</span>
           </div>
 
           <div className="flex items-center gap-3 text-sm text-zinc-300">
             <span>
-              {summary.sets.length} {summary.sets.length === 1 ? 'set' : 'sets'}
+              {summary.sets.length} 세트
             </span>
             {(summary.session!.duration_minutes ?? 0) > 0 && (
               <>
                 <span className="text-zinc-600">·</span>
-                <span>{summary.session!.duration_minutes} min</span>
+                <span>{summary.session!.duration_minutes} 분</span>
               </>
             )}
           </div>
@@ -46,9 +46,9 @@ export default function TodaySummaryCard({ summary }: TodaySummaryCardProps) {
           data-testid="empty-state-message"
           className="flex flex-col gap-2 py-2"
         >
-          <p className="text-lg font-semibold text-zinc-300">No workout today</p>
+          <p className="text-lg font-semibold text-zinc-300">오늘 운동 없음</p>
           <p className="text-sm text-zinc-500">
-            Ready to crush it? Start your workout and track your progress.
+            운동을 시작하고 성과를 기록해보세요.
           </p>
         </div>
       )}

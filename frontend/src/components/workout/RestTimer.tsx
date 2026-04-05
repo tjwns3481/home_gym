@@ -61,7 +61,7 @@ export default function RestTimer() {
     <div className="flex flex-col gap-3 p-4 bg-zinc-800 rounded-xl">
       <div className="flex items-center justify-between">
         <span className="text-sm text-zinc-400 font-medium uppercase tracking-wider">
-          Rest Timer
+          휴식 타이머
         </span>
       </div>
 
@@ -92,7 +92,7 @@ export default function RestTimer() {
             onClick={handleStop}
             className="min-w-11 h-11 px-5 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 transition-colors"
           >
-            Stop
+            정지
           </button>
         ) : (
           <button
@@ -100,7 +100,7 @@ export default function RestTimer() {
             onClick={handleStart}
             className="min-w-11 h-11 px-5 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-500 transition-colors"
           >
-            Start
+            시작
           </button>
         )}
 

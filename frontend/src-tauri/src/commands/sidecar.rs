@@ -103,45 +103,47 @@ fn new_request_id() -> String {
 
 /// Resolve the sidecar binary path.
 ///
-/// In production the binary is placed next to the executable by Tauri's
-/// bundler. During development / tests we fall back to running the Python
-/// source directly so the CI suite can exercise the Rust logic.
+/// During development the binary lives in `src-tauri/binaries/` with the full
+/// Rust target triple suffix (e.g. `ml_pipeline-x86_64-pc-windows-msvc.exe`).
+/// In a bundled release Tauri copies it next to the executable.
 fn sidecar_binary() -> (String, Vec<String>) {
-    // Try the bundled binary first (relative to the running executable).
-    let exe = std::env::current_exe().ok();
-    let bundled = exe.as_deref().and_then(|p| p.parent()).map(|dir| {
-        // Tauri appends the target triple, e.g. ml_pipeline-x86_64-pc-windows-msvc.exe
-        let triple = std::env::consts::ARCH.to_owned()
-            + "-"
-            + std::env::consts::OS;
-        dir.join(format!("binaries/ml_pipeline-{}", triple))
-    });
-
-    if let Some(ref p) = bundled {
-        if p.exists() {
-            return (p.to_string_lossy().into_owned(), vec![]);
-        }
-        // Without the arch suffix (non-bundled builds)
-        let plain = bundled
-            .as_ref()
-            .unwrap()
-            .parent()
-            .map(|d| d.join("ml_pipeline"));
-        if let Some(ref q) = plain {
-            if q.exists() {
-                return (q.to_string_lossy().into_owned(), vec![]);
+    // 1. Check in src-tauri/binaries/ (dev mode) — scan for ml_pipeline-* files
+    let binaries_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries");
+    if binaries_dir.exists() {
+        if let Ok(entries) = std::fs::read_dir(&binaries_dir) {
+            for entry in entries.flatten() {
+                let name = entry.file_name();
+                let name_str = name.to_string_lossy();
+                if name_str.starts_with("ml_pipeline-") && entry.path().metadata().map(|m| m.len() > 0).unwrap_or(false) {
+                    return (entry.path().to_string_lossy().into_owned(), vec![]);
+                }
             }
         }
     }
 
-    // Fall back: run the Python source file directly
-    let python_src = concat!(env!("CARGO_MANIFEST_DIR"), "/../python/ml_pipeline.py");
-    let python_cmd = if cfg!(target_os = "windows") {
-        "python"
-    } else {
-        "python3"
-    };
-    (python_cmd.to_string(), vec![python_src.to_string()])
+    // 2. Check next to the running executable (bundled / release)
+    if let Some(exe_dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())) {
+        for suffix in &["ml_pipeline.exe", "ml_pipeline"] {
+            let candidate = exe_dir.join(suffix);
+            if candidate.metadata().map(|m| m.len() > 0).unwrap_or(false) {
+                return (candidate.to_string_lossy().into_owned(), vec![]);
+            }
+        }
+    }
+
+    // 3. Fall back: run the Python source file directly
+    // CARGO_MANIFEST_DIR = .../frontend/src-tauri  → go up two levels to reach python/
+    let python_src = concat!(env!("CARGO_MANIFEST_DIR"), "/../../python/ml_pipeline.py");
+    #[cfg(target_os = "windows")]
+    {
+        let py311 = r"C:\Users\zmzmv\AppData\Local\Programs\Python\Python311\python.exe";
+        if std::path::Path::new(py311).exists() {
+            return (py311.to_string(), vec![python_src.to_string()]);
+        }
+        return ("python".to_string(), vec![python_src.to_string()]);
+    }
+    #[cfg(not(target_os = "windows"))]
+    ("python3".to_string(), vec![python_src.to_string()])
 }
 
 /// Send one request line and read one response line from the sidecar.
@@ -255,18 +257,39 @@ pub async fn init_camera(
     // Send a ping first to confirm the sidecar is alive
     send_request(&mut inner, "ping", serde_json::json!({}))?;
 
-    // list_cameras is used to verify the requested camera exists
-    let cam_payload = match &camera_id {
-        Some(id) => serde_json::json!({ "camera_id": id }),
-        None => serde_json::json!({}),
-    };
-    // Fire list_cameras to validate camera availability; ignore the result if
-    // the command is not critical (the Python side handles unknown cameras).
-    let _ = send_request(&mut inner, "list_cameras", cam_payload);
+    // Open the camera directly in Python/OpenCV
+    let cam_id: u64 = camera_id
+        .as_deref()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0);
+    send_request(&mut inner, "start_stream", serde_json::json!({ "camera_id": cam_id }))?;
 
     inner.camera_initialized = true;
     *guard = Some(inner);
     Ok(())
+}
+
+/// Get one processed frame + recognition result from the Python sidecar camera.
+/// Returns the frame as base64 JPEG along with pose/exercise data.
+#[tauri::command]
+pub async fn get_frame_result(
+    state: State<'_, SidecarState>,
+) -> Result<serde_json::Value, String> {
+    let mut guard = state
+        .0
+        .lock()
+        .map_err(|e| format!("sidecar state lock poisoned: {}", e))?;
+
+    let inner = guard
+        .as_mut()
+        .ok_or("sidecar is not running; call init_camera first")?;
+
+    if !inner.camera_initialized {
+        return Err("camera has not been initialized".into());
+    }
+
+    let resp = send_request(inner, "get_result", serde_json::json!({}))?;
+    Ok(resp.data.unwrap_or(serde_json::Value::Null))
 }
 
 /// Send a base64-encoded JPEG/PNG frame to the sidecar and receive a
@@ -320,6 +343,24 @@ pub async fn process_frame(
         confidence,
         landmarks,
     })
+}
+
+/// Reset the rep counter inside the Python sidecar (call at each new set start).
+#[tauri::command]
+pub async fn reset_rep_counter(
+    state: State<'_, SidecarState>,
+) -> Result<serde_json::Value, String> {
+    let mut guard = state
+        .0
+        .lock()
+        .map_err(|e| format!("sidecar state lock poisoned: {}", e))?;
+
+    let inner = guard
+        .as_mut()
+        .ok_or("sidecar is not running; call init_camera first")?;
+
+    let resp = send_request(inner, "reset_counter", serde_json::json!({}))?;
+    Ok(resp.data.unwrap_or(serde_json::Value::Null))
 }
 
 /// Release the camera and shut down the Python sidecar.

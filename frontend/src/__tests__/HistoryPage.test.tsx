@@ -128,7 +128,7 @@ function renderHistory() {
 }
 
 function setupDefaultMocks() {
-  mockInvoke.mockImplementation((cmd, args) => {
+  mockInvoke.mockImplementation((cmd, _args) => {
     if (cmd === 'get_exercises') return Promise.resolve(mockExercises);
     if (cmd === 'get_sessions') return Promise.resolve(mockPaginatedSessions);
     if (cmd === 'get_sessions_by_date') return Promise.resolve(mockPaginatedSessions);

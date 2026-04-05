@@ -117,7 +117,7 @@ function renderSession(id = 'session-1') {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockInvoke.mockImplementation((cmd, args) => {
+  mockInvoke.mockImplementation((cmd, _args) => {
     if (cmd === 'get_session_by_id') return Promise.resolve(mockSession);
     if (cmd === 'get_sets_by_session') return Promise.resolve(mockSets);
     if (cmd === 'get_exercises') return Promise.resolve(mockExercises);
@@ -241,7 +241,7 @@ describe('SessionSummaryPage - set edit modal', () => {
 
   it('calls update_set invoke when save is clicked', async () => {
     const user = userEvent.setup();
-    mockInvoke.mockImplementation((cmd, args) => {
+    mockInvoke.mockImplementation((cmd, _args) => {
       if (cmd === 'get_session_by_id') return Promise.resolve(mockSession);
       if (cmd === 'get_sets_by_session') return Promise.resolve(mockSets);
       if (cmd === 'get_exercises') return Promise.resolve(mockExercises);
@@ -268,7 +268,7 @@ describe('SessionSummaryPage - set edit modal', () => {
 
   it('calls delete_set invoke when delete is clicked in edit modal', async () => {
     const user = userEvent.setup();
-    mockInvoke.mockImplementation((cmd, args) => {
+    mockInvoke.mockImplementation((cmd, _args) => {
       if (cmd === 'get_session_by_id') return Promise.resolve(mockSession);
       if (cmd === 'get_sets_by_session') return Promise.resolve(mockSets);
       if (cmd === 'get_exercises') return Promise.resolve(mockExercises);
@@ -302,7 +302,7 @@ describe('SessionSummaryPage - memo input', () => {
 
   it('auto-saves memo after typing (debounced)', async () => {
     const user = userEvent.setup({ delay: null });
-    mockInvoke.mockImplementation((cmd, args) => {
+    mockInvoke.mockImplementation((cmd, _args) => {
       if (cmd === 'get_session_by_id') return Promise.resolve(mockSession);
       if (cmd === 'get_sets_by_session') return Promise.resolve(mockSets);
       if (cmd === 'get_exercises') return Promise.resolve(mockExercises);
@@ -385,7 +385,7 @@ describe('SessionSummaryPage - action buttons', () => {
 
   it('calls delete_session and navigates to / when delete is confirmed', async () => {
     const user = userEvent.setup();
-    mockInvoke.mockImplementation((cmd, args) => {
+    mockInvoke.mockImplementation((cmd, _args) => {
       if (cmd === 'get_session_by_id') return Promise.resolve(mockSession);
       if (cmd === 'get_sets_by_session') return Promise.resolve(mockSets);
       if (cmd === 'get_exercises') return Promise.resolve(mockExercises);

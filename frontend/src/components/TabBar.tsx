@@ -59,9 +59,9 @@ const SettingsIcon = () => (
 );
 
 const tabs: Tab[] = [
-  { label: 'Dashboard', path: '/', icon: <DashboardIcon /> },
-  { label: 'History', path: '/history', icon: <HistoryIcon /> },
-  { label: 'Settings', path: '/settings', icon: <SettingsIcon /> },
+  { label: '대시보드', path: '/', icon: <DashboardIcon /> },
+  { label: '히스토리', path: '/history', icon: <HistoryIcon /> },
+  { label: '설정', path: '/settings', icon: <SettingsIcon /> },
 ];
 
 function isTabActive(tabPath: string, currentPath: string): boolean {

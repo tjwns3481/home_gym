@@ -28,15 +28,15 @@ export default function ExerciseStatsCard({ stats }: ExerciseStatsCardProps) {
 
       <div className="flex flex-col gap-2">
         <StatRow
-          label="Max Weight"
+          label="최대 무게"
           value={`${stats.max_weight_kg.toLocaleString()} kg`}
         />
         <StatRow
-          label="30d Volume"
+          label="30일 볼륨"
           value={`${stats.total_volume_30d.toLocaleString()} kg`}
         />
         <StatRow
-          label="Sessions"
+          label="세션"
           value={`${stats.session_count}`}
         />
       </div>

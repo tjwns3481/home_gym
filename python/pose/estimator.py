@@ -72,6 +72,7 @@ class PoseEstimator:
             static_image_mode=False,
             model_complexity=1,
             smooth_landmarks=True,
+            enable_segmentation=False,
             min_detection_confidence=min_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )
@@ -124,8 +125,11 @@ class PoseEstimator:
         Returns:
             A dict with keys:
                 ``pose_detected`` (bool): True when a pose was found.
-                ``landmarks`` (list[dict]): 33 landmark dicts, each with
-                    ``x``, ``y``, ``z``, ``visibility`` as float.
+                ``landmarks`` (list[dict]): 33 normalized landmark dicts, each
+                    with ``x``, ``y``, ``z``, ``visibility`` as float.
+                ``world_landmarks`` (list[dict] or None): 33 metric-space
+                    landmark dicts (hip-centred, metres) when available;
+                    ``None`` otherwise.
             Returns ``None`` when no pose is detected.
         """
         rgb_frame = self.preprocess_frame(frame)
@@ -144,9 +148,24 @@ class PoseEstimator:
             for lm in results.pose_landmarks.landmark
         ]
 
+        # Extract world landmarks (3D metric, hip-centred) when available.
+        # Some model_complexity settings may not produce world landmarks.
+        world_landmarks = None
+        if results.pose_world_landmarks is not None:
+            world_landmarks = [
+                {
+                    "x": float(lm.x),
+                    "y": float(lm.y),
+                    "z": float(lm.z),
+                    "visibility": float(lm.visibility),
+                }
+                for lm in results.pose_world_landmarks.landmark
+            ]
+
         return {
             "pose_detected": True,
             "landmarks": landmarks,
+            "world_landmarks": world_landmarks,
         }
 
     def close(self) -> None:

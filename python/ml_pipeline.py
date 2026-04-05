@@ -2,30 +2,77 @@
 
 Communicates with Tauri via stdin/stdout JSON protocol.
 Each line on stdin is a JSON request, each line on stdout is a JSON response.
-
-Usage (Tauri sidecar):
-  The process is spawned by Tauri and communicates exclusively via
-  stdin (requests) and stdout (responses). stderr is reserved for
-  diagnostic logging only and is NOT part of the protocol.
 """
 
 import sys
 import base64
-
 import numpy as np
+
 from protocol import Request, Response, make_success, make_error, parse_request, serialize_response
 
-# Camera discovery uses OpenCV which may not be installed in all environments.
-# Import lazily so that test environments without OpenCV can still import this
-# module for testing the other command handlers.
+# ---------------------------------------------------------------------------
+# Global singletons
+# ---------------------------------------------------------------------------
+_pose_estimator = None
+_exercise_classifier = None
+_rep_counter = None
+_cv2_camera = None        # cv2.VideoCapture opened by start_stream
+_cv2_camera_id = None
+
+# Landmark indices for partial-body detection
+_LEFT_HIP = 23
+_RIGHT_HIP = 24
+_LEFT_KNEE = 25
+_RIGHT_KNEE = 26
+_VIS_THRESHOLD = 0.3
+
+
+def _get_pose_estimator():
+    global _pose_estimator
+    if _pose_estimator is None:
+        from pose.estimator import PoseEstimator
+        _pose_estimator = PoseEstimator()
+    return _pose_estimator
+
+
+def _get_classifier():
+    global _exercise_classifier
+    if _exercise_classifier is None:
+        from classifier.exercise_classifier import ExerciseClassifier
+        _exercise_classifier = ExerciseClassifier()
+    return _exercise_classifier
+
+
+def _get_rep_counter():
+    global _rep_counter
+    if _rep_counter is None:
+        from counter.rep_counter import RepCounter
+        _rep_counter = RepCounter()
+    return _rep_counter
+
+
 try:
     from camera.discovery import enumerate_cameras
     _CAMERA_DISCOVERY_AVAILABLE = True
 except ImportError:
     _CAMERA_DISCOVERY_AVAILABLE = False
-
-    def enumerate_cameras(*, refresh: bool = False) -> list:  # type: ignore[misc]
+    def enumerate_cameras(*, refresh: bool = False) -> list:
         raise RuntimeError("OpenCV is not installed; camera discovery unavailable.")
+
+
+def _is_partial_body(landmarks: list[dict]) -> bool:
+    """Return True when lower-body landmarks (hip + knee) are not reliably visible."""
+    if len(landmarks) < 27:
+        return True
+    hip_vis = max(
+        landmarks[_LEFT_HIP].get("visibility", 0),
+        landmarks[_RIGHT_HIP].get("visibility", 0),
+    )
+    knee_vis = max(
+        landmarks[_LEFT_KNEE].get("visibility", 0),
+        landmarks[_RIGHT_KNEE].get("visibility", 0),
+    )
+    return hip_vis < _VIS_THRESHOLD and knee_vis < _VIS_THRESHOLD
 
 
 # ---------------------------------------------------------------------------
@@ -33,21 +80,10 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 def handle_ping(request: Request) -> Response:
-    """Health-check command. Returns {"message": "pong"}."""
     return make_success(request.request_id, {"message": "pong"})
 
 
 def handle_list_cameras(request: Request) -> Response:
-    """List available camera devices via OpenCV device enumeration.
-
-    Payload (optional):
-        refresh (bool): When true, discard the cached device list and
-                        re-probe. Defaults to false. Pass true on
-                        Settings-screen entry so the list stays current.
-
-    Returns:
-        {"cameras": [{"id": "0", "name": "Camera 0", "resolution": "640x480"}, ...]}
-    """
     try:
         refresh = bool(request.payload.get("refresh", False))
         devices = enumerate_cameras(refresh=refresh)
@@ -60,152 +96,220 @@ def handle_list_cameras(request: Request) -> Response:
         )
 
 
-def handle_process_frame(request: Request) -> Response:
-    """Process a single video frame through pose estimation and classification.
+def handle_start_stream(request: Request) -> Response:
+    """Open the camera directly with OpenCV for high-quality capture."""
+    global _cv2_camera, _cv2_camera_id
+    try:
+        import cv2
+    except ImportError:
+        return make_error(request.request_id, "OPENCV_UNAVAILABLE", "cv2 not installed")
 
-    Payload (required):
-        frame_data (str): Base64-encoded JPEG or PNG image bytes.
+    cam_id = int(request.payload.get("camera_id", 0))
 
-    Payload (optional):
-        width (int):  Frame width hint (ignored if frame is already encoded).
-        height (int): Frame height hint.
+    if _cv2_camera is not None:
+        _cv2_camera.release()
+        _cv2_camera = None
 
-    Returns on success:
+    cap = cv2.VideoCapture(cam_id)
+    if not cap.isOpened():
+        return make_error(request.request_id, "CAMERA_OPEN_FAILED",
+                          f"Could not open camera {cam_id}")
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+    cap.set(cv2.CAP_PROP_FPS, 30)
+
+    _cv2_camera = cap
+    _cv2_camera_id = cam_id
+
+    # Pre-warm ML models on first call
+    try:
+        _get_pose_estimator()
+        _get_classifier()
+        _get_rep_counter()
+    except Exception:
+        pass
+
+    return make_success(request.request_id, {"camera_id": cam_id, "status": "opened"})
+
+
+def handle_get_result(request: Request) -> Response:
+    """Capture one frame and run pose + exercise + rep-count detection.
+
+    Returns:
         {
             "pose_detected": bool,
-            "landmarks": [...],   # 33 landmark dicts (omitted when no pose)
-            "exercise": str,      # exercise name or "Unknown"
-            "confidence": float
+            "exercise": str,
+            "confidence": float,
+            "rep_count": int,
+            "partial_body": bool,   # True when lower body is not visible
+            "landmarks": [...],
+            "frame": str            # base64 JPEG
         }
     """
+    global _cv2_camera
+    try:
+        import cv2
+    except ImportError:
+        return make_error(request.request_id, "OPENCV_UNAVAILABLE", "cv2 not installed")
+
+    if _cv2_camera is None or not _cv2_camera.isOpened():
+        return make_error(request.request_id, "STREAM_NOT_STARTED",
+                          "Call start_stream first")
+
+    ret, bgr_frame = _cv2_camera.read()
+    if not ret or bgr_frame is None:
+        return make_error(request.request_id, "FRAME_READ_FAILED",
+                          "Could not read frame from camera")
+
+    _, buf = cv2.imencode('.jpg', bgr_frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
+    frame_b64 = base64.b64encode(buf.tobytes()).decode('ascii')
+
+    try:
+        estimator = _get_pose_estimator()
+        classifier = _get_classifier()
+        rep_counter = _get_rep_counter()
+    except Exception as exc:
+        return make_error(request.request_id, "ML_UNAVAILABLE", str(exc))
+
+    pose_result = estimator.estimate_pose(bgr_frame)
+
+    if pose_result is None:
+        return make_success(request.request_id, {
+            "pose_detected": False,
+            "landmarks": [],
+            "exercise": "Unknown",
+            "confidence": 0.0,
+            "rep_count": rep_counter.rep_count,
+            "partial_body": False,
+            "frame": frame_b64,
+        })
+
+    landmarks = pose_result["landmarks"]
+    world_landmarks = pose_result.get("world_landmarks")
+    exercise, confidence = classifier.classify(landmarks, world_landmarks)
+
+    # Update rep counter (uses shoulder-Y fallback when lower body not visible)
+    rep_count = rep_counter.update(landmarks, exercise)
+
+    partial_body = _is_partial_body(landmarks)
+
+    return make_success(request.request_id, {
+        "pose_detected": True,
+        "landmarks": landmarks,
+        "exercise": exercise,
+        "confidence": confidence,
+        "rep_count": rep_count,
+        "partial_body": partial_body,
+        "frame": frame_b64,
+    })
+
+
+def handle_reset_counter(request: Request) -> Response:
+    """Reset the rep counter (call at the start of each new set)."""
+    rep_counter = _get_rep_counter()
+    rep_counter.reset()
+    return make_success(request.request_id, {"rep_count": 0})
+
+
+def handle_stop_stream(request: Request) -> Response:
+    """Close the OpenCV camera."""
+    global _cv2_camera
+    if _cv2_camera is not None:
+        _cv2_camera.release()
+        _cv2_camera = None
+    return make_success(request.request_id, {"status": "closed"})
+
+
+def handle_process_frame(request: Request) -> Response:
+    """Process a base64-encoded frame (fallback for browser-captured frames)."""
     try:
         frame_data_b64: str | None = request.payload.get("frame_data")
         if not frame_data_b64:
-            return make_error(
-                request_id=request.request_id,
-                error_code="MISSING_FRAME_DATA",
-                error_message="'frame_data' is required in the payload.",
-            )
+            return make_error(request.request_id, "MISSING_FRAME_DATA",
+                              "'frame_data' is required")
 
-        # Decode base64 → raw bytes → numpy array → BGR image
         try:
             raw_bytes = base64.b64decode(frame_data_b64, validate=True)
         except Exception as exc:
-            return make_error(
-                request_id=request.request_id,
-                error_code="INVALID_FRAME_DATA",
-                error_message=f"base64 decode failed: {exc}",
-            )
+            return make_error(request.request_id, "INVALID_FRAME_DATA",
+                              f"base64 decode failed: {exc}")
 
-        # Use OpenCV to decode the image bytes into a numpy array
         try:
-            import cv2  # noqa: PLC0415 - deferred import avoids hard dep in tests
+            import cv2
         except ImportError:
-            return make_error(
-                request_id=request.request_id,
-                error_code="OPENCV_UNAVAILABLE",
-                error_message="OpenCV (cv2) is not installed.",
-            )
+            return make_error(request.request_id, "OPENCV_UNAVAILABLE",
+                              "cv2 not installed")
 
         arr = np.frombuffer(raw_bytes, dtype=np.uint8)
         bgr_frame = cv2.imdecode(arr, cv2.IMREAD_COLOR)
         if bgr_frame is None:
-            return make_error(
-                request_id=request.request_id,
-                error_code="INVALID_FRAME_DATA",
-                error_message="cv2.imdecode returned None; image bytes are invalid.",
-            )
+            return make_error(request.request_id, "INVALID_FRAME_DATA",
+                              "cv2.imdecode returned None")
 
-        # Lazy import pose + classifier to keep startup fast and allow tests
-        # to run without real ML libraries
-        try:
-            from pose.estimator import PoseEstimator  # noqa: PLC0415
-            from classifier.exercise_classifier import ExerciseClassifier  # noqa: PLC0415
-        except ImportError as exc:
-            return make_error(
-                request_id=request.request_id,
-                error_code="ML_UNAVAILABLE",
-                error_message=f"ML dependencies are not installed: {exc}",
-            )
-
-        estimator = PoseEstimator()
-        classifier = ExerciseClassifier()
+        estimator = _get_pose_estimator()
+        classifier = _get_classifier()
+        rep_counter = _get_rep_counter()
 
         pose_result = estimator.estimate_pose(bgr_frame)
-
         if pose_result is None:
-            return make_success(
-                request.request_id,
-                {
-                    "pose_detected": False,
-                    "landmarks": [],
-                    "exercise": "Unknown",
-                    "confidence": 0.0,
-                },
-            )
+            return make_success(request.request_id, {
+                "pose_detected": False,
+                "landmarks": [],
+                "exercise": "Unknown",
+                "confidence": 0.0,
+                "rep_count": rep_counter.rep_count,
+                "partial_body": False,
+            })
 
-        exercise, confidence = classifier.classify(pose_result["landmarks"])
-        return make_success(
-            request.request_id,
-            {
-                "pose_detected": True,
-                "landmarks": pose_result["landmarks"],
-                "exercise": exercise,
-                "confidence": confidence,
-            },
-        )
+        landmarks = pose_result["landmarks"]
+        world_landmarks = pose_result.get("world_landmarks")
+        exercise, confidence = classifier.classify(landmarks, world_landmarks)
+        rep_count = rep_counter.update(landmarks, exercise)
+        partial_body = _is_partial_body(landmarks)
+
+        return make_success(request.request_id, {
+            "pose_detected": True,
+            "landmarks": landmarks,
+            "exercise": exercise,
+            "confidence": confidence,
+            "rep_count": rep_count,
+            "partial_body": partial_body,
+        })
 
     except Exception as exc:
-        return make_error(
-            request_id=request.request_id,
-            error_code="PROCESS_FRAME_ERROR",
-            error_message=str(exc),
-        )
+        return make_error(request.request_id, "PROCESS_FRAME_ERROR", str(exc))
 
 
-# Command registry - maps command name → handler function
 COMMAND_HANDLERS: dict = {
     "ping": handle_ping,
     "list_cameras": handle_list_cameras,
+    "start_stream": handle_start_stream,
+    "get_result": handle_get_result,
+    "reset_counter": handle_reset_counter,
+    "stop_stream": handle_stop_stream,
     "process_frame": handle_process_frame,
-    # Handlers to be added in future phases:
-    # "init_camera": handle_init_camera,
-    # "close_camera": handle_close_camera,
 }
 
 
 def handle_command(request: Request) -> Response:
-    """Route a request to the appropriate handler."""
     handler = COMMAND_HANDLERS.get(request.command)
     if handler is None:
-        return make_error(
-            request_id=request.request_id,
-            error_code="UNKNOWN_COMMAND",
-            error_message=f"Unknown command: {request.command}",
-        )
+        return make_error(request.request_id, "UNKNOWN_COMMAND",
+                          f"Unknown command: {request.command}")
     return handler(request)
 
 
-# ---------------------------------------------------------------------------
-# Main loop
-# ---------------------------------------------------------------------------
-
 def main() -> None:
-    """Read JSON lines from stdin, write JSON lines to stdout."""
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:
             continue
-
         try:
             request = parse_request(line)
             response = handle_command(request)
         except Exception as exc:
-            response = make_error(
-                request_id="unknown",
-                error_code="PARSE_ERROR",
-                error_message=str(exc),
-            )
+            response = make_error("unknown", "PARSE_ERROR", str(exc))
 
         sys.stdout.write(serialize_response(response) + "\n")
         sys.stdout.flush()

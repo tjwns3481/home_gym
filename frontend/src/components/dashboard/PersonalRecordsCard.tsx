@@ -11,11 +11,11 @@ export default function PersonalRecordsCard({ records }: PersonalRecordsCardProp
       className="bg-zinc-800 rounded-xl p-6 flex flex-col gap-4"
     >
       <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-        Personal Records
+        개인 기록
       </h2>
 
       {records.length === 0 ? (
-        <p className="text-sm text-zinc-500">No records yet. Start lifting!</p>
+        <p className="text-sm text-zinc-500">기록이 없습니다. 운동을 시작해보세요!</p>
       ) : (
         <ul className="flex flex-col gap-3" role="list">
           {records.map((record) => (

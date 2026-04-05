@@ -47,11 +47,11 @@ export default function ComparisonCard({ sets, exercises }: ComparisonCardProps)
       className="bg-zinc-800 rounded-xl p-5 flex flex-col gap-3"
     >
       <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-        Session Breakdown
+        운동 내역
       </h3>
 
       {summaries.length === 0 ? (
-        <p className="text-sm text-zinc-500">No sets recorded.</p>
+        <p className="text-sm text-zinc-500">기록된 세트 없음.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {summaries.map(({ exercise, totalVolume, maxWeight, setCount }) => (
@@ -65,14 +65,14 @@ export default function ComparisonCard({ sets, exercises }: ComparisonCardProps)
                   {exercise.name}
                 </span>
                 <span className="text-xs text-zinc-500">
-                  {setCount} {setCount === 1 ? 'set' : 'sets'} · max {maxWeight} kg
+                  {setCount} 세트 · 최대 {maxWeight} kg
                 </span>
               </div>
               <div className="flex flex-col items-end gap-0.5">
                 <span className="text-sm font-bold text-zinc-100">
                   {totalVolume.toLocaleString()} kg
                 </span>
-                <span className="text-xs text-zinc-500">volume</span>
+                <span className="text-xs text-zinc-500">볼륨</span>
               </div>
             </div>
           ))}
@@ -80,7 +80,7 @@ export default function ComparisonCard({ sets, exercises }: ComparisonCardProps)
       )}
 
       <p className="text-xs text-zinc-600 mt-1">
-        Previous session comparison coming soon.
+        이전 세션 비교가 곧 추가됩니다.
       </p>
     </div>
   );

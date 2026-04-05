@@ -54,7 +54,7 @@ export default function ExerciseInfo({
       <div className="grid grid-cols-3 gap-2 text-center">
         {/* Set number */}
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-zinc-400 uppercase tracking-wider">Set</span>
+          <span className="text-xs text-zinc-400 uppercase tracking-wider">세트</span>
           <span data-testid="set-number" className="text-2xl font-bold text-zinc-100">
             {setNumber}
           </span>
@@ -62,7 +62,7 @@ export default function ExerciseInfo({
 
         {/* Reps */}
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-zinc-400 uppercase tracking-wider">Reps</span>
+          <span className="text-xs text-zinc-400 uppercase tracking-wider">횟수</span>
           <span data-testid="rep-count" className="text-2xl font-bold text-blue-400">
             {repCount}
           </span>
@@ -70,7 +70,7 @@ export default function ExerciseInfo({
 
         {/* Weight */}
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-zinc-400 uppercase tracking-wider">Weight</span>
+          <span className="text-xs text-zinc-400 uppercase tracking-wider">무게</span>
           <span data-testid="weight-display" className="text-2xl font-bold text-zinc-100">
             {weightKg}
             <span className="text-sm font-normal text-zinc-400 ml-1">kg</span>

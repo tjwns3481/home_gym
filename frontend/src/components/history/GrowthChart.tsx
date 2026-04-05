@@ -18,7 +18,7 @@ interface GrowthChartProps {
 
 function formatDateLabel(dateStr: string): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
 }
 
 export default function GrowthChart({
@@ -39,7 +39,7 @@ export default function GrowthChart({
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-          Growth Trend
+          성장 추이
         </h3>
 
         <select
@@ -60,7 +60,7 @@ export default function GrowthChart({
       <div data-testid="growth-chart" className="h-52">
         {chartData.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <p className="text-sm text-zinc-500">No trend data available</p>
+            <p className="text-sm text-zinc-500">추이 데이터 없음</p>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -89,7 +89,7 @@ export default function GrowthChart({
                   color: '#f4f4f5',
                   fontSize: '12px',
                 }}
-                formatter={(value: number) => [`${value} kg`, 'Max Weight']}
+                formatter={(value) => [`${value ?? 0} kg`, '최대 무게']}
               />
               <Line
                 type="monotone"

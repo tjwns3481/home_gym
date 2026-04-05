@@ -7,7 +7,7 @@ interface RepAdjusterProps {
 export default function RepAdjuster({ repCount, onIncrement, onDecrement }: RepAdjusterProps) {
   return (
     <div className="flex items-center justify-between gap-3 p-3 bg-zinc-800 rounded-xl">
-      <span className="text-sm text-zinc-400 font-medium">Adjust Reps</span>
+      <span className="text-sm text-zinc-400 font-medium">횟수 조정</span>
       <div className="flex items-center gap-3">
         <button
           data-testid="rep-decrement-btn"

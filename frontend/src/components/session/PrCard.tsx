@@ -54,12 +54,12 @@ export default function PrCard({ sets, exercises, personalRecords }: PrCardProps
       className="bg-zinc-800 rounded-xl p-5 flex flex-col gap-3"
     >
       <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
-        Personal Records
+        개인 최고 기록
       </h3>
 
       {achievements.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          No PRs this session. Keep pushing!
+          이번 세션 PR 없음. 계속 도전하세요!
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
