@@ -42,3 +42,4 @@ npm-debug.log*
 
 # Tauri
 WixTools/
+.mcp.json
